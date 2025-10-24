@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'pages/free_fall_page.dart';
 import 'pages/projectile_motion_page.dart';
+import 'pages/ohm_law.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -93,6 +94,16 @@ class _HomePageState extends State<HomePage>
                       Icons.rocket_launch,
                       Colors.orangeAccent,
                       const ProjectileMotionPage(),
+                    ),
+                    const SizedBox(height: 20),
+
+                    // ⚡ Ohm’s Law
+                    _buildExperimentButton(
+                      context,
+                      "Ohm’s Law",
+                      Icons.bolt,
+                      Colors.yellowAccent,
+                      const OhmsLawPage(),
                     ),
                   ],
                 ),
