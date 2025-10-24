@@ -2,94 +2,135 @@ import 'package:flutter/material.dart';
 import 'pages/free_fall_page.dart';
 import 'pages/projectile_motion_page.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _fadeIn;
+  late Animation<Offset> _slideUp;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controller = AnimationController(
+      duration: const Duration(seconds: 2),
+      vsync: this,
+    );
+
+    _fadeIn = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
+    _slideUp = Tween<Offset>(
+      begin: const Offset(0, 0.3),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Physics Virtual Lab"),
-        centerTitle: true,
-        backgroundColor: Colors.deepPurple,
-      ),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFF1f1c2c), Color(0xFF928DAB)],
+            colors: [Color(0xFF0f0c29), Color(0xFF302b63), Color(0xFF24243e)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
         ),
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Text(
-                  "Choose an Experiment",
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 30),
+        child: FadeTransition(
+          opacity: _fadeIn,
+          child: SlideTransition(
+            position: _slideUp,
+            child: Center(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // 🧪 اللوجو
+                    Image.asset('assets/lab_logo.png', height: 150),
+                    const SizedBox(height: 20),
 
-                // 🔹 Free Fall Experiment Button
-                ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const FreeFallPage(),
+                    // 🧬 العنوان الرئيسي
+                    const Text(
+                      "Physics Virtual Lab",
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        letterSpacing: 1.5,
                       ),
-                    );
-                  },
-                  icon: const Icon(Icons.arrow_downward),
-                  label: const Text("Free Fall Experiment"),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blueAccent,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 30,
-                      vertical: 18,
                     ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
-                ),
+                    const SizedBox(height: 40),
 
-                const SizedBox(height: 20),
-
-                // 🔹 Projectile Motion Experiment Button
-                ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.push(
+                    // 🔹 Free Fall Experiment
+                    _buildExperimentButton(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => const ProjectileMotionPage(),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.rocket_launch),
-                  label: const Text("Projectile Motion Experiment"),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.orangeAccent[700],
-                    foregroundColor: Colors.black,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 30,
-                      vertical: 18,
+                      "Free Fall",
+                      Icons.arrow_downward,
+                      Colors.cyanAccent,
+                      const FreeFallPage(),
                     ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+
+                    const SizedBox(height: 20),
+
+                    // 🔹 Projectile Motion
+                    _buildExperimentButton(
+                      context,
+                      "Projectile Motion",
+                      Icons.rocket_launch,
+                      Colors.orangeAccent,
+                      const ProjectileMotionPage(),
                     ),
-                  ),
+                  ],
                 ),
-              ],
+              ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildExperimentButton(
+    BuildContext context,
+    String title,
+    IconData icon,
+    Color color,
+    Widget page,
+  ) {
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(context, MaterialPageRoute(builder: (context) => page));
+      },
+      child: Card(
+        color: Colors.white.withOpacity(0.15),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        elevation: 5,
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Icon(icon, color: color, size: 40),
+              const SizedBox(width: 20),
+              Text(
+                title,
+                style: const TextStyle(color: Colors.white, fontSize: 20),
+              ),
+            ],
           ),
         ),
       ),
